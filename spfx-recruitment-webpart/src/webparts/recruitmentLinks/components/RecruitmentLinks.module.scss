@@ -1,34 +1,61 @@
-@import '~@fluentui/react/dist/sass/References.scss';
-
 .recruitmentLinks {
-  overflow: hidden;
-  padding: 1em;
-  color: "[theme:bodyText, default: #323130]";
-  color: var(--bodyText);
-  &.teams {
-    font-family: $ms-font-family-fallbacks;
+  .teams {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen", "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.5;
   }
-}
 
-.welcome {
-  text-align: center;
-}
+  .dark {
+    background-color: #252423;
+    color: #f3f2f1;
 
-.welcomeImage {
-  width: 100%;
-  max-width: 420px;
-}
+    .link {
+      background-color: #323130;
+      color: #f3f2f1;
 
-.links {
-  a {
+      &:hover {
+        background-color: #41403e;
+      }
+    }
+  }
+
+  .title {
+    margin-bottom: 8px;
+    font-size: 1.1em;
+    font-weight: 600;
+  }
+
+  .container {
+    &.compact {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    &.grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 16px;
+    }
+  }
+
+  .link {
+    display: flex;
+    align-items: center;
+    padding: 8px 12px;
+    background: #f3f2f1;
+    border-radius: 4px;
     text-decoration: none;
-    color: "[theme:link, default:#03787c]";
-    color: var(--link); // note: CSS Custom Properties support is limited to modern browsers only
+    color: #323130;
+    transition: background 0.2s;
 
     &:hover {
-      text-decoration: underline;
-      color: "[theme:linkHovered, default: #014446]";
-      color: var(--linkHovered); // note: CSS Custom Properties support is limited to modern browsers only
+      background: #e1dfdd;
+    }
+
+    .linkText {
+      margin-left: 8px;
     }
   }
 }

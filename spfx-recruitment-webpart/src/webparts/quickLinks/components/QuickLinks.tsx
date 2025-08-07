@@ -25,7 +25,7 @@ export const QuickLinks: React.FC<IQuickLinksProps> = ({ links, layout, title })
           rel="noopener noreferrer"
           title={link.title}
         >
-          <span className={`quick-link__icon ${link.icon}`} aria-hidden="true"></span>
+          <span className={`quick-link__icon ${link.icon}`} aria-hidden="true" />
           <span className="quick-link__text">{link.title}</span>
         </a>
       ))}

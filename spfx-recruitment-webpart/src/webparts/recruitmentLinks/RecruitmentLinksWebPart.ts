@@ -2,18 +2,23 @@ import * as React from 'react';
 import * as ReactDom from 'react-dom';
 import { Version } from '@microsoft/sp-core-library';
 import {
-  type IPropertyPaneConfiguration,
-  PropertyPaneTextField
+  IPropertyPaneConfiguration,
+  PropertyPaneTextField,
+  PropertyPaneDropdown
 } from '@microsoft/sp-property-pane';
 import { BaseClientSideWebPart } from '@microsoft/sp-webpart-base';
 import { IReadonlyTheme } from '@microsoft/sp-component-base';
+import { PropertyFieldCollectionData, CustomCollectionFieldType } from '@pnp/spfx-property-controls/lib/PropertyFieldCollectionData';
+import { PropertyFieldIconPicker } from '@pnp/spfx-property-controls/lib/PropertyFieldIconPicker';
 
 import * as strings from 'RecruitmentLinksWebPartStrings';
 import RecruitmentLinks from './components/RecruitmentLinks';
-import { IRecruitmentLinksProps } from './components/IRecruitmentLinksProps';
+import { IRecruitmentLinksProps, IRecruitmentLink } from './components/IRecruitmentLinksProps';
 
 export interface IRecruitmentLinksWebPartProps {
-  description: string;
+  title: string;
+  layout: 'compact' | 'grid';
+  links: IRecruitmentLink[];
 }
 
 export default class RecruitmentLinksWebPart extends BaseClientSideWebPart<IRecruitmentLinksWebPartProps> {
@@ -25,7 +30,9 @@ export default class RecruitmentLinksWebPart extends BaseClientSideWebPart<IRecr
     const element: React.ReactElement<IRecruitmentLinksProps> = React.createElement(
       RecruitmentLinks,
       {
-        description: this.properties.description,
+        title: this.properties.title,
+        layout: this.properties.layout,
+        links: this.properties.links,
         isDarkTheme: this._isDarkTheme,
         environmentMessage: this._environmentMessage,
         hasTeamsContext: !!this.context.sdks.microsoftTeams,
@@ -41,7 +48,6 @@ export default class RecruitmentLinksWebPart extends BaseClientSideWebPart<IRecr
       this._environmentMessage = message;
     });
   }
-
 
 
   private _getEnvironmentMessage(): Promise<string> {
@@ -108,8 +114,43 @@ export default class RecruitmentLinksWebPart extends BaseClientSideWebPart<IRecr
             {
               groupName: strings.BasicGroupName,
               groupFields: [
-                PropertyPaneTextField('description', {
-                  label: strings.DescriptionFieldLabel
+                PropertyPaneTextField('title', {
+                  label: 'Title'
+                }),
+                PropertyPaneDropdown('layout', {
+                  label: 'Layout',
+                  options: [
+                    { key: 'compact', text: 'Compact' },
+                    { key: 'grid', text: 'Grid' }
+                  ]
+                }),
+                PropertyFieldCollectionData('links', {
+                  key: 'links',
+                  label: 'Links',
+                  panelHeader: 'Manage Links',
+                  manageBtnLabel: 'Edit Links',
+                  value: this.properties.links,
+                  fields: [
+                    { id: 'title', title: 'Title', type: CustomCollectionFieldType.string, required: true },
+                    { id: 'url', title: 'URL', type: CustomCollectionFieldType.string, required: true },
+                    { id: 'icon', title: 'Icon', type: CustomCollectionFieldType.custom, onCustomRender: (field, value, onUpdate, item, itemId, onError) => {
+                      return (
+                        React.createElement("div", null, 
+                          PropertyFieldIconPicker('icon', {
+                            key: itemId,
+                            label: "Icon",
+                            currentIcon: value,
+                            onSave: (icon: string) => { onUpdate(field.id, icon); },
+                            buttonLabel: "Select Icon",
+                            renderOption: "dialog",
+                            properties: this.properties,
+                            onPropertyChange: this.onPropertyPaneFieldChanged.bind(this),
+                          })
+                        )
+                      );
+                    }}
+                  ],
+                  disabled: false
                 })
               ]
             }

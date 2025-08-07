@@ -17,12 +17,30 @@
           "manifest": "./src/webparts/recruitmentLinks/RecruitmentLinksWebPart.manifest.json"
         }
       ]
+    },
+    "leave-calendar-web-part": {
+      "components": [
+        {
+          "entrypoint": "./lib/webparts/leaveCalendar/LeaveCalendarWebPart.js",
+          "manifest": "./src/webparts/leaveCalendar/LeaveCalendarWebPart.manifest.json"
+        }
+      ]
+    },
+    "leave-request-list-web-part": {
+      "components": [
+        {
+          "entrypoint": "./lib/webparts/leaveRequestList/LeaveRequestListWebPart.js",
+          "manifest": "./src/webparts/leaveRequestList/LeaveRequestListWebPart.manifest.json"
+        }
+      ]
     }
   },
   "externals": {},
   "localizedResources": {
     "RecruitmentManagerWebPartStrings": "lib/webparts/recruitmentManager/loc/{locale}.js",
     "RecruitmentLinksWebPartStrings": "lib/webparts/recruitmentLinks/loc/{locale}.js",
-    "PropertyControlStrings": "node_modules/@pnp/spfx-property-controls/lib/loc/{locale}.js"
+    "PropertyControlStrings": "node_modules/@pnp/spfx-property-controls/lib/loc/{locale}.js",
+    "LeaveCalendarWebPartStrings": "lib/webparts/leaveCalendar/loc/{locale}.js",
+    "LeaveRequestListWebPartStrings": "lib/webparts/leaveRequestList/loc/{locale}.js"
   }
 }

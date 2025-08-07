@@ -1,7 +1,16 @@
+export interface IRecruitmentLink {
+  title: string;
+  url: string;
+  icon: string;
+}
+
 export interface IRecruitmentLinksProps {
-  description: string;
+  title: string;
+  layout: 'compact' | 'grid';
+  links: IRecruitmentLink[];
   isDarkTheme: boolean;
   environmentMessage: string;
   hasTeamsContext: boolean;
   userDisplayName: string;
 }
+

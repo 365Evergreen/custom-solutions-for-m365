@@ -15,7 +15,7 @@ import { QuickLinks, IQuickLink, IQuickLinksProps } from './components/QuickLink
 export interface IQuickLinksWebPartProps {
   title: string;
   layout: 'compact' | 'grid';
-  links: any[]; // or IQuickLink[]
+  links: IQuickLink[];
 }
 
 export default class QuickLinksWebPart extends BaseClientSideWebPart<IQuickLinksWebPartProps> {
