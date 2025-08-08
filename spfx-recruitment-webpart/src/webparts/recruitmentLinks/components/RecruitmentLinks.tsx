@@ -4,10 +4,10 @@ import type { IRecruitmentLinksProps } from './IRecruitmentLinksProps';
 
 export default class RecruitmentLinks extends React.Component<IRecruitmentLinksProps> {
   public render(): React.ReactElement<IRecruitmentLinksProps> {
-    const { title, layout, links, isDarkTheme, hasTeamsContext } = this.props;
+    const { title, layout, links } = this.props;
 
     return (
-      <section className={`${styles.recruitmentLinks} ${hasTeamsContext ? styles.teams : ''} ${isDarkTheme ? styles.dark : ''}`}>
+      <section className={styles.recruitmentLinks}>
         {title && <h2 className={styles.title}>{title}</h2>}
         <div className={`${styles.container} ${styles[layout]}`}>
           {links && links.length > 0 ? (

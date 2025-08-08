@@ -1,48 +1,74 @@
 import * as React from 'react';
 import * as ReactDom from 'react-dom';
 import { Version } from '@microsoft/sp-core-library';
-import {
-  type IPropertyPaneConfiguration,
-  PropertyPaneTextField
-} from '@microsoft/sp-property-pane';
+import { IPropertyPaneConfiguration, PropertyPaneTextField } from '@microsoft/sp-property-pane';
 import { BaseClientSideWebPart } from '@microsoft/sp-webpart-base';
 import { IReadonlyTheme } from '@microsoft/sp-component-base';
-
+import { AadHttpClient } from '@microsoft/sp-http';
 import * as strings from 'LeaveCalendarWebPartStrings';
 import LeaveCalendar from './components/LeaveCalendar';
-import { ILeaveCalendarProps } from './components/ILeaveCalendarProps';
+import { ILeaveCalendarProps, ILeaveCalendarEvent, ILeaveCalendarResource } from './components/ILeaveCalendarProps';
 
 export interface ILeaveCalendarWebPartProps {
   description: string;
 }
 
 export default class LeaveCalendarWebPart extends BaseClientSideWebPart<ILeaveCalendarWebPartProps> {
-
-  private _isDarkTheme: boolean = false;
-  private _environmentMessage: string = '';
+  private _events: ILeaveCalendarEvent[] = [];
 
   public render(): void {
     const element: React.ReactElement<ILeaveCalendarProps> = React.createElement(
       LeaveCalendar,
       {
-        description: this.properties.description,
-        isDarkTheme: this._isDarkTheme,
-        environmentMessage: this._environmentMessage,
-        hasTeamsContext: !!this.context.sdks.microsoftTeams,
-        userDisplayName: this.context.pageContext.user.displayName
+        events: this._events,
+        view: 'month'
       }
     );
-
     ReactDom.render(element, this.domElement);
   }
 
-  protected onInit(): Promise<void> {
-    return this._getEnvironmentMessage().then(message => {
-      this._environmentMessage = message;
+  protected async onInit(): Promise<void> {
+    await this._getEnvironmentMessage().then(message => {
+  // this._environmentMessage = message; // Removed unused property
     });
+    await this._fetchLeaveRequests();
   }
 
-
+  private async _fetchLeaveRequests(): Promise<void> {
+    const dataverseUrl = 'https://orgefecd8a9.crm6.dynamics.com';
+    const apiUrl = `${dataverseUrl}/api/data/v9.2/e365_leaverequests?$select=e365_name,e365_startdart,e365_enddate,e365_typeofleave,e365_leavestatus`;
+    try {
+      const client = await this.context.aadHttpClientFactory.getClient(dataverseUrl);
+      const response = await client.get(apiUrl, AadHttpClient.configurations.v1, {
+        headers: { 'Accept': 'application/json' }
+      });
+      if (!response.ok) {
+        throw new Error(`Dataverse API error: ${response.statusText}`);
+      }
+      const data = await response.json();
+      this._events = (data.value || []).map((item: {
+        e365_name: string;
+        e365_startdart: string;
+        e365_enddate: string;
+        e365_typeofleave?: string;
+        e365_leavestatus?: string;
+      }) => ({
+        title: item.e365_name,
+        start: item.e365_startdart ? new Date(item.e365_startdart) : undefined,
+        end: item.e365_enddate ? new Date(item.e365_enddate) : undefined,
+        resource: {
+          typeOfLeave: item.e365_typeofleave,
+          status: item.e365_leavestatus
+        } as ILeaveCalendarResource
+      })).filter((e: ILeaveCalendarEvent) => e.start && e.end);
+      this.render();
+    } catch (err) {
+      // eslint-disable-next-line no-console
+      console.error('Error fetching leave requests from Dataverse:', err);
+      this._events = [];
+      this.render();
+    }
+  }
 
   private _getEnvironmentMessage(): Promise<string> {
     if (!!this.context.sdks.microsoftTeams) { // running in Teams, office.com or Outlook
@@ -63,11 +89,9 @@ export default class LeaveCalendarWebPart extends BaseClientSideWebPart<ILeaveCa
             default:
               environmentMessage = strings.UnknownEnvironment;
           }
-
           return environmentMessage;
         });
     }
-
     return Promise.resolve(this.context.isServedFromLocalhost ? strings.AppLocalEnvironmentSharePoint : strings.AppSharePointEnvironment);
   }
 
@@ -75,18 +99,13 @@ export default class LeaveCalendarWebPart extends BaseClientSideWebPart<ILeaveCa
     if (!currentTheme) {
       return;
     }
-
-    this._isDarkTheme = !!currentTheme.isInverted;
-    const {
-      semanticColors
-    } = currentTheme;
-
+  // this._isDarkTheme = !!currentTheme.isInverted; // Removed unused property
+    const { semanticColors } = currentTheme;
     if (semanticColors) {
       this.domElement.style.setProperty('--bodyText', semanticColors.bodyText || null);
       this.domElement.style.setProperty('--link', semanticColors.link || null);
       this.domElement.style.setProperty('--linkHovered', semanticColors.linkHovered || null);
     }
-
   }
 
   protected onDispose(): void {
